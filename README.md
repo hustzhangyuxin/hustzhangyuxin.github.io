@@ -5,7 +5,7 @@ Yuxin Zhang
 
 <div align="center">
 
-Welcome to my [homepage](https://hustzyx.github.io/): [hustzyx.github.io](https://hustzyx.github.io/)
+Welcome to my [homepage](https://hustzhangyuxin.github.io/): [hustzyx.github.io](https://hustzhangyuxin.github.io/)
 
 
 </div>
