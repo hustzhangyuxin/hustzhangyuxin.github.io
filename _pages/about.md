@@ -17,19 +17,21 @@ redirect_from:
 
 <span class='anchor' id='about-me'></span>
 
-我是张雨昕，2026 年 9 月起在**华中科技大学**攻读智能科学与技术博士学位，导师为[沈卫明教授](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)。我主要研究**工业视觉检测**，关注训练数据含噪时的无监督异常检测，以及多光照、多视角条件下的异常检测。
+我是张雨昕，2026 年 9 月起在**华中科技大学**攻读智能科学与技术博士学位，导师为[沈卫明教授](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)。
+
+我的研究方向是**工业视觉检测**，重点关注**多模态视觉语言模型**与**异常分割**。我希望将异常检测与视觉语言理解相结合，让模型能够依据自然语言描述的质检标准，识别缺陷、勾勒异常区域，并解释判断依据。
 
 I am **Yuxin Zhang**, a Ph.D. student in Intelligent Science and Technology at Huazhong University of Science and Technology (HUST), advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra). I received my bachelor's degree from HUST in 2024.
 
-My research focuses on **industrial visual inspection**. I study how to detect anomalies when training data contain noise and when objects are imaged from multiple viewpoints under different lighting conditions.
+My research focuses on **industrial visual inspection**, particularly **multimodal vision-language models** and **anomaly segmentation**. I aim to combine anomaly detection with vision-language understanding so that models can use inspection criteria written in natural language to identify defects, outline affected regions, and explain their decisions.
 
 # 🔥 News
 
-- **2026.12.10** · Our review of [agentic visual inspection in manufacturing](https://doi.org/10.2738/ENGIM.2026.0007) appeared in *ENGINEERING Intelligent Manufacturing*.
-- **2026.12** · *Pattern Recognition* published our work on [cross-source medical anomaly detection](https://doi.org/10.1016/j.patcog.2026.113985).
-- **2026.11** · Our [benchmark for anomaly detection across viewpoints and lighting conditions](https://doi.org/10.1016/j.patcog.2026.113666) appeared in *Pattern Recognition*.
-- **2026.08** · Our paper on [joint appearance and geometry reconstruction](https://doi.org/10.1109/CASE69030.2026.11704259) appeared in the *IEEE CASE 2026* proceedings.
-- **2025.10** · Our paper on [learning from noisy anomaly detection data](https://doi.org/10.1109/SMC58881.2025.11343582) appeared in the *IEEE SMC 2025* proceedings.
+- **2026.12** · Our review of [agentic visual inspection in manufacturing](https://doi.org/10.2738/ENGIM.2026.0007) has been accepted by *ENGINEERING Intelligent Manufacturing*.
+- **2026.12** · Our paper on [cross-source medical anomaly detection](https://doi.org/10.1016/j.patcog.2026.113985) has been accepted by *Pattern Recognition*.
+- **2026.11** · Our paper on a [benchmark for anomaly detection across viewpoints and lighting conditions](https://doi.org/10.1016/j.patcog.2026.113666) has been accepted by *Pattern Recognition*.
+- **2026.08** · Our paper on [joint appearance and geometry reconstruction](https://doi.org/10.1109/CASE69030.2026.11704259) has been accepted by *IEEE CASE 2026*.
+- **2025.10** · Our paper on [learning from noisy anomaly detection data](https://doi.org/10.1109/SMC58881.2025.11343582) has been accepted by *IEEE SMC 2025*.
 
 # 📝 Publications
 
@@ -43,12 +45,12 @@ My research focuses on **industrial visual inspection**. I study how to detect a
   <li>
     <a href="https://doi.org/10.1016/j.patcog.2026.113985">Cross-Source Medical Anomaly Detection via Prompt-Guided Diffusion Representations</a><br>
     Yunkang Cao, Haiming Yao, Yu Cai, <strong style="color:#b02418;">Yuxin Zhang</strong>, Hao Chen, Hui Zhang, Weiming Shen*<br>
-    <i>Pattern Recognition, 2026. · 中科院一区 Top，影响因子 7.5</i>
+    <i>Pattern Recognition, 2026.</i>
   </li>
   <li>
     <a href="https://doi.org/10.1016/j.patcog.2026.113666">Visual Anomaly Detection under Complex View-Illumination Interplay: A Large-Scale Benchmark</a> <a href="https://arxiv.org/abs/2505.10996">[arXiv]</a> <a href="https://github.com/hustCYQ/M2AD">[Code]</a><br>
     Yunkang Cao, Yuqi Cheng, <strong style="color:#b02418;">Yuxin Zhang</strong>, Xiaohao Xu, Yiheng Zhang, Yihan Sun, Yuxiang Tan, Xiaonan Huang, Chao Huang, Weiming Shen*<br>
-    <i>Pattern Recognition, 2026. · 中科院一区 Top，影响因子 7.5</i>
+    <i>Pattern Recognition, 2026.</i>
   </li>
   <li>
     <a href="https://doi.org/10.1109/CASE69030.2026.11704259">Synergistic Appearance–Geometry Reconstruction for Multi-Illumination Anomaly Detection</a><br>
@@ -71,8 +73,8 @@ My research focuses on **industrial visual inspection**. I study how to detect a
 <ol>
   <li>
     NorPAS: Learning the Normality Criterion for Promptable Anomaly Segmentation<br>
-    <strong style="color:#b02418;">Yuxin Zhang</strong>, Y. Cao, J. Liu, Z. Xu, C. Huang, L. Gao, W. Shen*<br>
-    <i>IEEE Transactions on Image Processing (under review). · 中科院一区 Top，影响因子 15.3</i>
+    <strong style="color:#b02418;">Yuxin Zhang</strong>, Y. Cao*, J. Liu, Z. Xu, C. Huang, L. Gao, W. Shen<br>
+    <i>IEEE Transactions on Image Processing (under review).</i>
   </li>
 </ol>
 
@@ -96,15 +98,17 @@ Multi-illumination and Multi-view Anomaly Detection Platform
 
 # 🥇 Honors and Awards
 
-- **2026.11** · 中国大学生机械工程创新创意大赛，**全国一等奖**
-- **2026.11** · 中国研究生数学建模竞赛，**全国二等奖**
-- **2026.10** · CSIG 图像图形技术挑战赛，**全国二等奖**
-- **2026.01** · 华中科技大学，**优秀学生干部**
+- **2026.11** · **National First Prize**, China College Students Mechanical Engineering Innovation and Creativity Competition
+- **2026.11** · **National Second Prize**, China Post-Graduate Mathematical Contest in Modeling
+- **2026.10** · **National Second Prize**, CSIG Challenge in Image and Graphics Technology
+- **2026.01** · **Outstanding Student Leader**, Huazhong University of Science and Technology
 - **2024** · First Prize Scholarship
+- **Silver Medal**, International Exhibition of Inventions
 
 # 🎓📚 Academic Service
 
-- **Conference Reviewer**: SMC.
+- **Journal Reviewer** for *Pattern Recognition* and *Image and Vision Computing*
+- **Conference Reviewer** for IEEE SMC
 
 # 📖 Education
 
