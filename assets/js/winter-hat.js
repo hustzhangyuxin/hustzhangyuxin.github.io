@@ -218,14 +218,22 @@
     c.drawImage(woolEar(bend),-9,-37,74,74);
     c.restore();
   }
-  function tassel(side, pull, sway) {
-    const x=100+side*78, end=100+side*(88+sway), y=185+pull;
-    const cord = new Path2D('M'+x+' 129 Q'+end+' 154 '+end+' '+y);
+  function tassel(side, pull, sway, pose) {
+    const x=100+side*78;
+    const end=100+side*(88+sway+pose.dx), y=185+pull+pose.dy;
+    const cord = new Path2D();
+    cord.moveTo(x,129);
+    cord.quadraticCurveTo(100+side*88,154+pose.bend,end,y);
     stroke(ctx,cord,'#9b273e',6);
     ctx.setLineDash([2,4]);
     stroke(ctx,cord,'#ffe2c0',4);
     ctx.setLineDash([]);
-    ctx.drawImage(paw,end-22,y-22,44,44);
+    ctx.save();
+    ctx.translate(end,y);
+    ctx.rotate(side*pose.turn);
+    ctx.drawImage(paw,-22,-22,44,44);
+    ctx.restore();
+    return {x:end,y};
   }
   function winterSky(time, burst) {
     for(let i=0;i<16;i++) {
@@ -262,13 +270,15 @@
   const sayHi=parent.parentElement.querySelector('.say-hi');
   const reply=parent.querySelector('.hi-reply');
   const greetings = [
-    'Hi there!', '你好呀！',
-    'High five!', '很高兴见到你！',
-    'Let it snow!', '接住小雪花！',
-    'Stay cozy!', '借你一团羊毛',
-    'Guess what?', '拉拉毛球试试！',
-    'You rock!', '今天也加油！'
+    ['Hi there!', 'wave'], ['你好呀！', 'flowers'],
+    ['Baa~', 'notes'], ['咩～', 'bleat'],
+    ['High five!', 'clap'], ['很高兴见到你！', 'hearts'],
+    ['Let it snow!', 'snow'], ['接住小雪花！', 'catch'],
+    ['Stay cozy!', 'cocoa'], ['借你一团羊毛', 'yarn'],
+    ['Guess what?', 'puzzle'], ['拉拉毛球试试！', 'pull'],
+    ['You rock!', 'comet'], ['今天也加油！', 'confetti']
   ];
+  let effect='';
   const heart=new Path2D('M0 7 C-16 -3 -5 -12 0 -5 C5 -12 16 -3 0 7');
   let lastHi=-Infinity, greetingIndex=0, replyTimer;
   function hearts(age) {
@@ -290,8 +300,195 @@
       ctx.restore();
     }
   }
+  const smooth = x => clamp(x)**2*(3-2*clamp(x));
+  function pawPose(side,t) {
+    const pose={dx:0,dy:0,bend:0,turn:0};
+    if (!effect || reduced.matches || t<0 || t>2.4) return pose;
+    const strength=smooth(t/.3)*smooth((2.2-t)/.4);
+    if (effect==='wave' && side===1) {
+      pose.dx=strength*(-8+8*sin(11*t));
+      pose.dy=-28*strength;
+      pose.turn=.65*strength*sin(11*t);
+    } else if (effect==='clap') {
+      // Swing below the face before bringing the paws together.
+      const meet=smooth((t-.18)/.42)*smooth((1.45-t)/.5);
+      pose.dx=-71*meet;
+      pose.dy=45*smooth(t/.36)*smooth((1.75-t)/.46);
+      pose.bend=80*meet;
+      pose.turn=-1.15*meet;
+    } else if (effect==='catch' && side===-1) {
+      pose.dx=-16*strength;
+      pose.dy=strength*(-8+9*sin(PI*clamp((t-1.05)/.38)));
+    } else if (effect==='pull') {
+      pose.dy=26*strength*(.5-.5*cos(7*t));
+    } else if (effect==='confetti') {
+      pose.dy=-22*strength*Math.abs(sin(t*7));
+    }
+    return pose;
+  }
+  const star=new Path2D('M0 -10 L3 -3 L10 -2 L5 3 L6 10 L0 6 L-6 10 L-5 3 L-10 -2 L-3 -3Z');
+  const palette=['#ed5477','#ffaf34','#53b4b3','#9169d3'];
+  function greetingArt(t,left,right) {
+    if (!effect || reduced.matches || t<0 || t>=2.4) return;
+    ctx.save();
+    ctx.globalAlpha=smooth(t/.16)*smooth((2.4-t)/.4);
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    switch (effect) {
+      case 'wave':
+        for (let i=0;i<3;i++) {
+          const ray=new Path2D();
+          ray.moveTo(right.x-21,right.y-7+i*9);
+          ray.lineTo(right.x-31,right.y-13+i*15);
+          stroke(ctx,ray,'#f49f28',3);
+        }
+        break;
+      case 'flowers':
+        for(let i=0;i<6;i++) {
+          const s=smooth((t-i*.17)/.4), x=i%2 ? 177 : 23, y=217-33*i;
+          for(let k=0;k<5;k++) {
+            const a=k*2*PI/5+t;
+            dot(ctx,x+7*s*cos(a),y+7*s*sin(a),5*s,i%3?'#ff91ae':'#ac9bea');
+          }
+          dot(ctx,x,y,4*s,'#ffe08b');
+        }
+        break;
+      case 'notes':
+        for(let i=0;i<6;i++) {
+          const p=(t-i*.23)/1.26;
+          if (p<0 || p>1) continue;
+          ctx.fillStyle=palette[i%4];
+          ctx.font='bold '+(14+16*sin(PI*p))+'px Georgia, serif';
+          ctx.fillText(i%2?'♪':'♫',100+(i%2?1:-1)*(60+25*sin(PI*p)),159-136*p);
+        }
+        break;
+      case 'puzzle': {
+        const open=smooth((t-.83)/.4);
+        ctx.translate(48,225);
+        ctx.rotate(.14*sin(t*20)*(1-open));
+        ctx.fillStyle='#e34c67';
+        ctx.fillRect(-17,-8,34,23);
+        ctx.fillStyle='#ffdc82';
+        ctx.fillRect(-3,-8,6,23);
+        ctx.fillStyle='#ba2857';
+        ctx.font='bold 24px Georgia, serif';
+        ctx.fillText(open>.5?'!':'?',0,-29-5*sin(t*6));
+        ctx.translate(-27*open,-11-7*open);
+        ctx.rotate(-open);
+        ctx.fillStyle='#ff8693';
+        ctx.fillRect(-19,-4,38,8);
+        stroke(ctx,new Path2D('M0 0 C-27 -12 -5 -19 0 -2 C5 -19 27 -12 0 0'),'#ffcf60',3);
+        break;
+      }
+      case 'bleat':
+        for(const side of [-1,1]) {
+          for(let i=0;i<3;i++) {
+            const p=(t+i*.31)%1;
+            const arc=new Path2D();
+            const a=side===1?0:PI;
+            arc.arc(100+side*18,119,9+52*p,a-.44,a+.44);
+            stroke(ctx,arc,'rgba(208,62,98,'+(1-p)+')',3);
+          }
+        }
+        break;
+      case 'clap': {
+        const p=clamp((t-.55)/.65);
+        if (p>0 && p<1) {
+          ctx.globalAlpha=1-p;
+          for(let i=0;i<7;i++) {
+            const a=PI*(1+i/6);
+            const ray=new Path2D();
+            ray.moveTo(100+cos(a)*(8+32*p),213+sin(a)*(8+16*p));
+            ray.lineTo(100+cos(a)*(16+48*p),213+sin(a)*(19+20*p));
+            stroke(ctx,ray,palette[i%4],3);
+          }
+        }
+        break;
+      }
+      case 'hearts':
+        hearts(t*1000);
+        break;
+      case 'snow':
+        for(let i=0;i<20;i++) {
+          const y=((t*.55+i*.31)%1)*240;
+          const x=100+(i%2?1:-1)*(46+i*17%44+10*sin(i+t*4));
+          snowflake(ctx,x,y,5+i%6,i%3?'#65b3e5':'#bbdcff',t+i);
+        }
+        break;
+      case 'catch': {
+        const p=clamp(t/1.05);
+        snowflake(ctx,left.x+39*(1-p)+9*sin(PI*2*p),18+(left.y-48)*p*p,13,'#46a6de',p*PI);
+        break;
+      }
+      case 'cocoa':
+        ctx.translate(33,221);
+        stroke(ctx,new Path2D('M12 -10 C31 -16 28 6 11 4'),'#be5561',5);
+        ctx.fillStyle='#cb5061';
+        ctx.fill(new Path2D('M-15 -12 H15 V0 Q15 13 0 13 Q-15 13 -15 0Z'));
+        stroke(ctx,new Path2D('M-14 -12 H14'),'#fff1d8',4);
+        ctx.fillStyle='#fff1d8';
+        ctx.fill(heart);
+        for(let i=0;i<3;i++) {
+          const d=4*sin(5*t+i);
+          const steam=new Path2D();
+          steam.moveTo(i*8-8,-18);
+          steam.bezierCurveTo(i*8-8+d,-24,i*8-8-d,-28,i*8-8,-36);
+          stroke(ctx,steam,'#ad7777',2);
+        }
+        break;
+      case 'yarn': {
+        const p=smooth(t/1.85);
+        const x=18+160*p, y=231-17*Math.abs(sin(3*PI*p));
+        const thread=new Path2D();
+        thread.moveTo(8,245);
+        thread.quadraticCurveTo(x*.55,236,x,y+12);
+        stroke(ctx,thread,'#c97490',2);
+        ctx.translate(x,y);
+        ctx.rotate(p*10);
+        dot(ctx,0,0,16,'#e989a3');
+        stroke(ctx,new Path2D('M-13 -7 Q0 -5 8 12 M-9 -12 Q4 -10 12 7 M-4 -14 Q7 -12 15 1 M-14 -3 Q-4 0 -3 14 M-13 6 Q-8 8 -8 12'),'#ffcfdb',2);
+        break;
+      }
+      case 'pull':
+        for (const paw of [left,right]) {
+          const arrow=new Path2D();
+          arrow.moveTo(paw.x-7,paw.y+24);
+          arrow.lineTo(paw.x,paw.y+31);
+          arrow.lineTo(paw.x+7,paw.y+24);
+          stroke(ctx,arrow,'#cb3559',3);
+        }
+        break;
+      case 'comet':
+        for(let i=0;i<3;i++) {
+          const p=(t-i*.48)/1.25;
+          if (p<0 || p>1) continue;
+          ctx.save();
+          ctx.translate(200*p,130-87*sin(PI*p)+10*i);
+          ctx.rotate(.7*(2*p-1));
+          stroke(ctx,new Path2D('M-33 0 H-7 M-24 6 H-10'),'#fac04e',2.8);
+          ctx.fillStyle='#ffb525';
+          ctx.fill(star);
+          ctx.restore();
+        }
+        break;
+      case 'confetti':
+        for(let i=0;i<32;i++) {
+          const p=clamp((t-(i%4)*.14)/1.72);
+          if (p===0 || p===1) continue;
+          ctx.save();
+          ctx.translate(100+(i%2?1:-1)*(85-(i*13%64)*p),175-(440+i%7*34)*p*(1-p)+50*p);
+          ctx.rotate(i+t*7);
+          ctx.fillStyle=palette[i%4];
+          ctx.fillRect(-2,-5,4,10);
+          ctx.restore();
+        }
+        break;
+    }
+    ctx.restore();
+  }
   function clearGreeting() {
     clearTimeout(replyTimer);
+    effect='';
     reply.textContent='';
     sayHi.classList.remove('is-waving');
     lastHi=-Infinity;
@@ -300,7 +497,9 @@
     clearGreeting();
     lastPop=-Infinity;
     lastHi=performance.now();
-    reply.textContent=greetings[greetingIndex++ % greetings.length];
+    const [message, animation]=greetings[greetingIndex++ % greetings.length];
+    effect=animation;
+    reply.textContent=message;
     sayHi.classList.add('is-waving');
     replyTimer=setTimeout(clearGreeting,2600);
     refresh();
@@ -324,6 +523,7 @@
     if (!visible || document.hidden) return;
     const age=now-lastPop;
     const hiAge=now-lastHi;
+    const t=hiAge/1000;
     const up=(pointer!==null && fired) || age<1000 || hiAge<1100;
     const pulling=pointer!==null;
     const goal=up ? 1 : drag*.02;
@@ -344,14 +544,17 @@
     ctx.setTransform(3,0,0,3,36,0);
     ctx.clearRect(-12,0,224,254);
     winterSky(time,age);
-    for(const side of [-1,1]) tassel(side,cord.value+idle*4,1.3*sin(time*.003+side));
+    const drawPaw=side=>tassel(side,cord.value+idle*4,1.3*sin(time*.003+side),pawPose(side,t));
+    const left=drawPaw(-1), right=drawPaw(1);
     ctx.drawImage(hat,0,0,200,150);
     horns(root.value);
-    ear(ctx,-1,root.value+idle*.10,tip.value+idle*.11);
-    const wave=!reduced.matches && hiAge<1100 ? .21*sin(hiAge*.016)*clamp(hiAge/250)*clamp((1100-hiAge)/220) : 0;
-    ear(ctx,1,root.value+idle*.065+wave,tip.value+idle*.08+wave*.6);
+    const wave=!reduced.matches && t<1.1 ? .21*sin(t*16)*clamp(t/.25)*clamp((1.1-t)/.22) : 0;
+    const bleat=effect==='bleat' ? wave : 0;
+    const flick=effect==='wave' || effect==='notes' ? wave : bleat;
+    ear(ctx,-1,root.value+idle*.10+bleat,tip.value+idle*.11+bleat*.6);
+    ear(ctx,1,root.value+idle*.065+flick,tip.value+idle*.08+flick*.6);
     ctx.drawImage(tufts,0,0,200,146);
-    hearts(hiAge);
+    greetingArt(t,left,right);
     if (!reduced.matches) raf=requestAnimationFrame(render);
     else if (hiAge<1100) setTimeout(refresh,1101-hiAge);
     else if (age<1800) setTimeout(refresh,age<1000 ? 1001-age : 1801-age);
