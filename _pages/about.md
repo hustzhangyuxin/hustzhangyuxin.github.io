@@ -17,13 +17,13 @@ redirect_from:
 
 <span class='anchor' id='about-me'></span>
 
-我是张雨昕，2026 年 9 月起在**华中科技大学**攻读智能科学与技术博士学位，导师为[沈卫明教授](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)。
+欢迎来到我的主页！我是**张雨昕**，自 2026 年 9 月起在**华中科技大学**攻读智能科学与技术博士学位，导师为[沈卫明教授](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)。
 
-我的研究方向是**工业视觉检测**，重点关注**多模态视觉语言模型**与**异常分割**。我希望将异常检测与视觉语言理解相结合，让模型能够依据自然语言描述的质检标准，识别缺陷、勾勒异常区域，并解释判断依据。
+我主要研究**工业视觉检测**，尤其关注**多模态视觉语言模型**和**异常分割**。我希望将异常检测与视觉语言理解相结合，使模型能够读懂质检人员用自然语言描述的检测标准，准确勾勒出缺陷的轮廓，并解释判断依据。
 
-I am **Yuxin Zhang**, a Ph.D. student in Intelligent Science and Technology at Huazhong University of Science and Technology (HUST), advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra). I received my bachelor's degree from HUST in 2024.
+Welcome to my homepage! I’m **Yuxin Zhang**, a Ph.D. student in Intelligent Science and Technology at Huazhong University of Science and Technology (HUST), advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra). I received my bachelor's degree from HUST in 2024.
 
-My research focuses on **industrial visual inspection**, particularly **multimodal vision-language models** and **anomaly segmentation**. I aim to combine anomaly detection with vision-language understanding so that models can use inspection criteria written in natural language to identify defects, outline affected regions, and explain their decisions.
+My research focuses on **industrial visual inspection**, particularly **multimodal vision-language models** and **anomaly segmentation**. My goal is to build models that can follow inspection criteria written in plain language, trace the boundaries of defects, and explain why a region is anomalous.
 
 # 🔥 News
 
@@ -101,9 +101,11 @@ Multi-illumination and Multi-view Anomaly Detection Platform
 - **2026.11** · **National First Prize**, China College Students Mechanical Engineering Innovation and Creativity Competition
 - **2026.11** · **National Second Prize**, China Post-Graduate Mathematical Contest in Modeling
 - **2026.10** · **National Second Prize**, CSIG Challenge in Image and Graphics Technology
+- **2026.08** · **Silver Medal**, International Exhibition of Inventions
 - **2026.01** · **Outstanding Student Leader**, Huazhong University of Science and Technology
-- **2024** · First Prize Scholarship
-- **Silver Medal**, International Exhibition of Inventions
+- **2025.12** · **First Prize Scholarship**
+- **2024.12** · **First Prize Scholarship**
+- **2023.01** · **Merit Student**, Huazhong University of Science and Technology
 
 # 🎓📚 Academic Service
 
@@ -115,5 +117,5 @@ Multi-illumination and Multi-view Anomaly Detection Platform
 **Huazhong University of Science and Technology**
 
 - **Sep 2026 – Present** · Ph.D. student in Intelligent Science and Technology, advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)
-- **Master’s studies** · Mechanical Engineering, State Key Laboratory of Digital Manufacturing Equipment and Technology
+- **Master’s studies** · Mechanical Engineering, State Key Laboratory of Digital Manufacturing Equipment and Technology, advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)
 - **Sep 2020 – Jun 2024** · B.S. in Industrial Engineering
