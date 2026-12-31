@@ -1,199 +1,258 @@
-// Coordinates follow the 200 x 254 hat illustration, even when the sidebar moves.
+// A temporary sky across the top of the homepage, independent of the hat's size.
 (() => {
   const hat = document.querySelector('.winter-hat');
   if (!hat) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const {sin, cos, PI, random, exp} = Math;
-  const clamp = n => Math.max(0,Math.min(1,n));
-  const ease = n => clamp(n)**2*(3-2*clamp(n));
+  const {sin, cos, exp, PI, random, min, max} = Math;
+  const clamp = n => max(0, min(1, n));
+  const ease = n => clamp(n)**2 * (3 - 2*clamp(n));
+  const gold = '#ffb132', rose = '#ff2368', lilac = '#a55bff', blue = '#368dff';
+  const ice = '#22dcff', mint = '#23ffac', peach = '#ff6337', pearl = '#fff0b5';
   let frame, sky;
 
   function stop() {
+    if (!sky) return;
     cancelAnimationFrame(frame);
-    if (sky) sky.remove();
-    sky=null;
+    sky.remove();
+    sky = null;
+    window.removeEventListener('scroll',stop);
+    window.removeEventListener('keydown',dismiss);
+  }
+
+  function dismiss(event) {
+    if (event.key==='Escape') stop();
+  }
+
+  // Share small pre-rendered light sprites across sparks and replays.
+  const lights = new Map();
+  function light(color) {
+    if (!lights.has(color)) {
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 64;
+      const ctx = sprite.getContext('2d');
+      const g = ctx.createRadialGradient(32,32,0,32,32,32);
+      g.addColorStop(0,'#ffffff');
+      g.addColorStop(.12,color);
+      g.addColorStop(.31,color+'85');
+      g.addColorStop(.65,color+'1c');
+      g.addColorStop(1,color+'00');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,64,64);
+      lights.set(color,sprite);
+    }
+    return lights.get(color);
   }
 
   function play() {
     stop();
     if (motion.matches || document.hidden) return;
-    sky=document.createElement('canvas');
-    const c=sky.getContext('2d');
-    if (!c) return;
+    const w = window.innerWidth;
+    const h = min(window.innerHeight*.72, w*1.05, 680);
+    const scale = min(1.25, max(.58, min(w/940,h/500)));
+    const ratio = min(2, window.devicePixelRatio || 1);
+    sky = document.createElement('canvas');
+    const c = sky.getContext('2d');
+    if (!c) return stop();
+    sky.width = Math.ceil(w*ratio);
+    sky.height = Math.ceil(h*ratio);
     sky.setAttribute('aria-hidden','true');
-    sky.width=236*3;
-    sky.height=270*3;
     Object.assign(sky.style,{
-      position:'absolute', left:'-9%', bottom:'0', width:'118%', height:'106.3%',
-      pointerEvents:'none'
+      position:'fixed', left:'0', top:'0', width:'100%', height:'auto',
+      zIndex:'100', pointerEvents:'none'
     });
-    hat.after(sky);
-    c.setTransform(3,0,0,3,54,48);
-    c.lineCap='round';
-    const night=c.createRadialGradient(100,97,16,100,97,130);
-    night.addColorStop(0,'#1f1644');
-    night.addColorStop(.66,'#192453');
-    night.addColorStop(.87,'#44306580');
-    night.addColorStop(1,'#58398800');
-    const clear=c.createRadialGradient(100,116,47,100,116,108);
-    clear.addColorStop(0,'#000');
-    clear.addColorStop(.45,'#000e');
-    clear.addColorStop(1,'#0000');
-    // Feather the edge so the sky has no rectangular seam against the page.
-    const border=c.createLinearGradient(0,-16,0,14);
-    border.addColorStop(0,'#000');
-    border.addColorStop(1,'#0000');
-    const sides=c.createLinearGradient(-18,0,218,0);
-    sides.addColorStop(0,'#000');
-    sides.addColorStop(.065,'#0000');
-    sides.addColorStop(.935,'#0000');
-    sides.addColorStop(1,'#000');
-    const stars=Array.from({length:56},()=>({
-      x:random()*210-5,y:random()*122,phase:random()*6,size:random()*1.6+.55
+    document.body.appendChild(sky);
+    window.addEventListener('scroll',stop,{passive:true});
+    window.addEventListener('keydown',dismiss);
+    c.scale(ratio,ratio);
+    c.lineCap = 'round';
+    const night = c.createLinearGradient(0,0,0,h);
+    night.addColorStop(0,'#060b28');
+    night.addColorStop(.42,'#101843');
+    night.addColorStop(.72,'#281e53');
+    night.addColorStop(.81,'#482b6cfa');
+    night.addColorStop(.91,'#995d9666');
+    night.addColorStop(1,'#b782ab00');
+    const stars = Array.from({length:Math.ceil(w*h/2900)},()=>({
+      x:random()*w, y:random()*h*.77, phase:random()*2*PI, r:random()**3*2.5+.7
     }));
 
-    // Warm white cores with a soft amber fringe, reused for every glint.
-    const ember=document.createElement('canvas');
-    ember.width=ember.height=48;
-    const lamp=ember.getContext('2d');
-    const light=lamp.createRadialGradient(24,24,0,24,24,24);
-    light.addColorStop(0,'#ffffff');
-    light.addColorStop(.14,'#fffbd0');
-    light.addColorStop(.35,'#ffbc53bb');
-    light.addColorStop(1,'#ff8b2200');
-    lamp.fillStyle=light;
-    lamp.fillRect(0,0,48,48);
-    function glow(x,y,r,a) {
-      c.globalAlpha=clamp(a);
-      c.drawImage(ember,x-r,y-r,r*2,r*2);
+    function glow(x,y,r,color,alpha) {
+      if (alpha<=.005) return;
+      c.globalAlpha = clamp(alpha);
+      c.drawImage(light(color),x-r,y-r,r*2,r*2);
     }
-    function twinkle(x,y,r,a) {
-      glow(x,y,r*1.6,a);
-      c.fillStyle='#fffce3';
+    function flare(x,y,r,color,alpha) {
+      glow(x,y,r*2,color,alpha);
+      c.globalAlpha = clamp(alpha);
+      c.fillStyle = '#fffce9';
       c.beginPath();
-      c.moveTo(x,y-r);
-      c.lineTo(x+r*.15,y-r*.13);
-      c.lineTo(x+r*.72,y);
-      c.lineTo(x+r*.15,y+r*.13);
-      c.lineTo(x,y+r);
-      c.lineTo(x-r*.15,y+r*.13);
-      c.lineTo(x-r*.72,y);
-      c.lineTo(x-r*.15,y-r*.13);
-      c.closePath();
+      for (let i=0; i<8; i++) {
+        const length = i%2 ? .14*r : r;
+        c.lineTo(x+cos(i*PI/4)*length*.75,y+sin(i*PI/4)*length);
+      }
       c.fill();
     }
 
-    // Each comet climbs outside the ear, then turns inward to meet its
-    // partner just above the pom-pom. Older sparks fall off the arc.
-    function comet(side,t) {
-      if(t<0 || t>2.25) return;
-      const front=clamp(t/.92);
-      const fade=ease((2.25-t)/.72);
-      for(let i=0;i<=100*front;i++) {
-        const u=i/100, age=t-u*.92;
-        const x=100+side*(88*cos(u*PI/2)+15*sin(PI*u));
-        const y=13+177*(1-sin(u*PI/2));
-        const alpha=fade*exp(-1.32*age);
-        glow(x,y,3.6,alpha);
-        const spread=age*(3+6*sin(i*13));
-        glow(x+side*spread,y+18*age*age,1.8,alpha*(.7+.3*cos(i+t*12)));
+    // Trace two elliptical flights from outside the page edges. Sample the same
+    // path for the moving tip, its fading trail and the point of ignition.
+    const flight = 1.26, stagger = .55;
+    function arc(side,u) {
+      const angle = .17+2.31*u;
+      const x = .38-.405*cos(angle);
+      return {x:w*(side<0 ? x : 1-x), y:h*(.87-.758*sin(angle))};
+    }
+    const dust = Array.from({length:420},()=>({
+      u:random(), dx:random()-.5, dy:random()-.5, phase:random()*2*PI
+    }));
+    function comet(side,t,color) {
+      if (t<0 || t>flight+1.05) return;
+      const p = clamp(t/flight);
+      const head = arc(side,p);
+      let last = head;
+      for (let i=1; i<=160*p; i++) {
+        const q = arc(side,p-i/160);
+        const a = ease(1-(t-flight*p+i*flight/160)/1.05);
+        if (!a) break;
+        c.beginPath();
+        c.moveTo(last.x,last.y);
+        c.lineTo(q.x,q.y);
+        c.strokeStyle = color;
+        c.globalAlpha = a*.28;
+        c.lineWidth = (3+7*a)*scale;
+        c.stroke();
+        c.strokeStyle = '#fff9ce';
+        c.globalAlpha = a;
+        c.lineWidth = (.4+2.1*a)*scale;
+        c.stroke();
+        glow(q.x,q.y,17*scale,color,a*.22);
+        last = q;
       }
-      const x=100+side*(88*cos(front*PI/2)+15*sin(PI*front));
-      const y=13+177*(1-sin(front*PI/2));
-      twinkle(x,y,9,clamp((1.14-t)/.22));
+      for (const d of dust) {
+        const age = t-d.u*flight;
+        if (age<0 || age>1) continue;
+        const q = arc(side,d.u);
+        const spread = scale*(6+age*71);
+        const x = q.x+d.dx*spread, y = q.y+d.dy*spread+scale*age*age*56;
+        const a = (1-age)*(.68+.32*sin(18*age+d.phase));
+        glow(x,y,scale*(2+3*a),d.phase<2 ? pearl : color,a);
+        if (d.phase<.42) flare(x,y,scale*6,color,a);
+      }
+      if (t<=flight) {
+        glow(head.x,head.y,45*scale,color,.8);
+        flare(head.x,head.y,19*scale,color,1);
+      }
     }
 
-    // Fans open from the shared apex and two lower side crowns. Horizontal
-    // drag spreads the strands first, then gravity draws their tails down.
-    const strands=[];
-    function fan(cx,cy,delay,span,count) {
-      for(let i=0;i<count;i++) {
-        const lane=(i+.5+random()*.48)/count*2-1;
-        const dx=lane*span;
-        const edge=clamp((Math.abs(cx+dx-100)-40)/46);
-        strands.push({
-          cx,cy,dx, start:delay+random()*.32, rise:6+random()*12,
-          fall:(113+edge*80)*(random()*.28+.79),
-          duration:1.84+random()*.7, phase:random()*2*PI,
-          color:['#ffc465','#fff2b4','#ffab57','#ffde91'][i%4]
-        });
+    // Each shell has an outer crown, a contrasting middle and a bright core.
+    // Vary speed within each layer so the sparks fill a sphere in projection.
+    const shells = [];
+    function shell(at,{x,y},radius,colors) {
+      const sparks = [];
+      const density = min(1.4,max(.6,radius/160));
+      for (const [count,reach,color] of [[94,1,colors[0]],[62,.77,colors[1]],[39,.48,colors[2]]]) {
+        const n = Math.round(count*density);
+        const phase = random()*PI;
+        for (let i=0; i<n; i++) {
+          const angle = phase+(i+random()*.64)*2*PI/n;
+          const speed = radius*reach*(i%4 ? .86+random()*.18 : .32+random()*.56);
+          sparks.push({
+            dx:speed*cos(angle), dy:speed*sin(angle),
+            color:Array.isArray(color) ? color[i%color.length] : color,
+            size:scale*(.72+random()*.66), phase:random()*2*PI,
+            life:.66+reach*.62+random()*.46, gravity:radius*(.065+.056*random())
+          });
+        }
       }
+      shells.push({at,x,y,radius,sparks,tint:colors[1]});
     }
-    fan(100,15,1.74,99,37);
-    fan(32,48,2.10,37,15);
-    fan(168,48,2.24,37,15);
-    fan(100,17,2.66,82,25);
+    const mainRadius = min(.4*h,.30*w);
+    const wingRadius = min(.30*h,.175*w);
+    shell(flight,arc(-1,1),mainRadius,[rose,gold,peach]);
+    shell(flight+stagger,arc(1,1),mainRadius,[ice,blue,lilac]);
+    shell(2.41,{x:.18*w,y:.49*h},wingRadius,[lilac,rose,gold]);
+    shell(2.64,{x:.82*w,y:.46*h},wingRadius,[mint,ice,pearl]);
+    shell(3.04,{x:.50*w,y:.36*h},mainRadius*.91,[gold,peach,rose]);
+    shell(3.72,{x:.215*w,y:.41*h},wingRadius*1.15,[rose,lilac,ice]);
+    shell(3.87,{x:.785*w,y:.42*h},wingRadius*1.15,[blue,ice,mint]);
+    shell(4.12,{x:.50*w,y:.43*h},min(h*.44,w*.385),[[rose,ice,gold,mint,lilac],gold,rose]);
 
-    function waterfall(s,t) {
-      const p=(t-s.start)/s.duration;
-      if(p<0 || p>=1) return;
-      const strength=ease(p*12)*ease((1-p)*5.1);
-      // Connected filaments taper into scattered, independently fading dust.
-      const length=Math.min(p,.58);
-      let lastX, lastY;
-      for(let i=0;i<=15;i++) {
-        const u=p-length*i/15;
-        const x=s.cx+s.dx*(1-exp(-6*u))+1.6*u*sin(11*u+s.phase);
-        const y=s.cy-s.rise*4*u*(1-u)+s.fall*u**1.72;
-        const alpha=strength*(1-i/16)**1.12;
-        if(i===0) {
-          const glint=Math.max(0,cos(16*t+s.phase))**8;
-          glow(x,y,2.6+glint*2.5,alpha);
-          if (glint>.65) twinkle(x,y,4,glint*alpha);
-        } else {
-          c.globalAlpha=alpha;
-          c.lineWidth=1.36-i*.055;
-          c.strokeStyle=s.color;
-          c.beginPath();
-          c.moveTo(lastX,lastY);
-          c.lineTo(x,y);
-          c.stroke();
-          if(i%2===0) {
-            const flicker=sin(t*11+i+s.phase);
-            glow(x+1.35*flicker,y,1.7,alpha*(.66+.34*flicker));
+    function burst(s,t) {
+      if (t<0 || t>1.75) return;
+      glow(s.x,s.y,s.radius*1.45,s.tint,.32*exp(-t*2.4));
+      glow(s.x,s.y,s.radius*.78,gold,exp(-t*8));
+      flare(s.x,s.y,scale*36,pearl,exp(-t*9));
+      // Drag rapidly slows the expanding sphere. Short, tapered trails
+      // break up into isolated flickering points before gravity takes over.
+      const distance = 1-exp(-3.25*t);
+      const tailTime = max(0,t-.38);
+      const tail = 1-exp(-3.25*tailTime);
+      const trailAlpha = ease((1.1-t)/.6);
+      for (const a of s.sparks) {
+        if (t>=a.life) continue;
+        const x = s.x+a.dx*distance, y = s.y+a.dy*distance+a.gravity*t*t;
+        const dx = a.dx*(tail-distance);
+        const dy = a.dy*(tail-distance)+a.gravity*(tailTime*tailTime-t*t);
+        const fade = ease((a.life-t)/.48);
+        const pulse = sin(18*t+a.phase);
+        const brightness = fade*(.82+.18*pulse);
+        if (trailAlpha>0) {
+          c.strokeStyle = a.color;
+          for (let j=0; j<3; j++) {
+            c.globalAlpha = brightness*(.76-j*.29)*trailAlpha;
+            c.lineWidth = (1.88-.52*j)*a.size;
+            c.beginPath();
+            c.moveTo(x+dx*j/3,y+dy*j/3);
+            c.lineTo(x+dx*(j+1)/3,y+dy*(j+1)/3);
+            c.stroke();
           }
         }
-        lastX=x;
-        lastY=y;
+        glow(x,y,a.size*8,a.color,brightness);
+        glow(x,y,a.size*3,pearl,brightness*.9);
+        // Glowing embers detach from a few fast sparks as the shell expands.
+        if (a.phase>3 && t>.22) {
+          for (let i=1; i<=3; i++) {
+            const u = i*.28;
+            const flicker = .55+.45*sin(24*t+i*5+a.phase);
+            glow(x+dx*u,y+dy*u+u*u*t*9*scale,a.size*3.3,
+              i===2 ? pearl : a.color,brightness*flicker);
+          }
+        }
+        if (a.phase<1.3) {
+          const shine = fade*max(0,cos(14*t+5*a.phase))**6;
+          if (shine>.1) flare(x,y,a.size*9,a.color,shine);
+        }
       }
     }
 
-    const start=performance.now();
+    const start = performance.now();
     function draw(now) {
-      const t=Math.max(0,(now-start)/1000);
-      if (t>=5.6 || document.hidden || motion.matches) return stop();
-      c.clearRect(-18,-16,236,270);
-      const opacity=ease(t/.44)*ease((5.6-t)/1.08);
-      c.globalCompositeOperation='source-over';
-      c.globalAlpha=opacity;
-      c.fillStyle=night;
-      c.fillRect(-18,-16,236,270);
-      c.globalCompositeOperation='destination-out';
-      c.globalAlpha=1;
-      c.fillStyle=clear;
-      c.fillRect(-18,-16,236,270);
-      c.fillStyle=border;
-      c.fillRect(-18,-16,236,30);
-      c.fillStyle=sides;
-      c.fillRect(-18,-16,236,270);
-      c.globalCompositeOperation='lighter';
-      for(const a of stars) glow(a.x,a.y,a.size,opacity*(.62+.3*sin(4*t+a.phase)));
-      comet(-1,t);
-      comet(1,t-.84);
-      twinkle(100,13,8+10*exp(-Math.abs(t-1.76)*8),ease((t-.82)/.16)*ease((2.4-t)/.55));
-      for(const strand of strands) waterfall(strand,t);
-      if(t>3.6) {
-        c.globalCompositeOperation='source-over';
-        c.font='bold 16px Georgia, serif';
-        c.textAlign='center';
-        c.globalAlpha=opacity*ease((t-3.6)/.46);
-        c.fillStyle='#fff4cf';
-        c.fillText('2027',100,24);
+      const t = max(0,(now-start)/1000);
+      if (t>=6.1 || document.hidden || motion.matches) return stop();
+      sky.style.opacity = ease(t/.32)*ease((6.1-t)/.84);
+      c.clearRect(0,0,w,h);
+      c.globalCompositeOperation = 'source-over';
+      c.globalAlpha = 1;
+      c.fillStyle = night;
+      c.fillRect(0,0,w,h);
+      c.globalCompositeOperation = 'lighter';
+      for (const s of stars) glow(s.x,s.y,s.r,'#bbd8ff',.68+.32*sin(t*3+s.phase));
+      comet(-1,t,gold);
+      comet(1,t-stagger,ice);
+      for (const s of shells) burst(s,t-s.at);
+      if (t>4.5) {
+        const title = ease((t-4.5)/.48)*ease((5.77-t)/.51);
+        c.globalAlpha = title;
+        c.fillStyle = '#fff2c2';
+        c.textAlign = 'center';
+        c.font = 'bold '+Math.round(44*scale)+'px Georgia, serif';
+        c.fillText('2027',w*.5,h*.43+14*scale);
+        for (const side of [-1,1]) flare(w*.5+side*69*scale,h*.43,7*scale,gold,title);
       }
-      frame=requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
     }
-    frame=requestAnimationFrame(draw);
+    frame = requestAnimationFrame(draw);
   }
+
   hat.addEventListener('winter-sky-launch',play);
   hat.addEventListener('winter-sky-cancel',stop);
   window.addEventListener('pagehide',stop);
