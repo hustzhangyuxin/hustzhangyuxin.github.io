@@ -101,45 +101,83 @@
     for(let i=-1;i<2;i++) dot(c,22+6*i,14+Math.abs(i)*2,2.5,'#fa9ca8');
   });
 
-  // Bend the ear from its base to its tip. The tip follows the base with a small lag.
-  function ear(ctx, side, lift, tip) {
-    ctx.save();
-    ctx.translate(100+side*40,83);
-    ctx.scale(side,1);
-    let x=0, y=0;
-    const curve = new Path2D(), pink = new Path2D();
-    curve.moveTo(0,0);
-    const points = [];
-    for (let i=1; i<=36; i++) {
-      const t=i/36, bend=lift+(tip-lift)*t;
-      const angle=(1-bend)*(.85+2.51*Math.sin(t*1.95)) + bend*(.11+.24*t);
-      const length=2.04-.27*bend;
-      x+=length*sin(angle);
-      y-=length*cos(angle);
-      points.push([x,y,angle]);
-      curve.lineTo(x,y);
-      if (i===6) pink.moveTo(x,y);
-      if (i>6 && i<=33) pink.lineTo(x,y);
+  // The small spiral horns sit behind the hinged ears. Shade along each
+  // spiral, so the ridges follow its curve even at the mobile portrait size.
+  const curls = layer(200,120,c => {
+    for (const side of [-1,1]) {
+      c.save();
+      c.translate(100+side*48,74);
+      c.scale(side,1);
+      const spiral = new Path2D('M-10 12 C-23 -10 1 -25 14 -11 C26 2 12 16 4 9 Q-2 4 5 0');
+      stroke(c,spiral,'#915136',14);
+      const honey=c.createLinearGradient(0,-22,0,16);
+      ['#ffe5a4','#f4b760','#c57a40'].forEach((color,i)=>honey.addColorStop(i/2,color));
+      stroke(c,spiral,honey,11);
+      for (const path of ['M-16 -2 Q-11 -4 -6 -1','M-7 -17 Q-1 -14 -1 -9',
+                         'M9 -19 Q12 -15 8 -10','M22 -6 Q19 -3 13 -3','M17 12 Q13 10 12 5']) {
+        stroke(c,new Path2D(path),'#ae5e32aa',1.8);
+      }
+      stroke(c,new Path2D('M-13 -7 Q-10 -16 -2 -17 M2 -18 L5 -18'),'#fff2ca',2.6);
+      const coil = new Path2D('M-7 8 C-11 -4 0 -14 9 -7 C17 0 9 9 5 5');
+      stroke(c,coil,'#97532e',2.4);
+      stroke(c,new Path2D('M-5 5 Q-4 -6 4 -6'),'#ffebad',2);
+      c.restore();
     }
-    stroke(ctx,curve,'#91465638',36);
-    stroke(ctx,curve,'#dfbec0',34);
-    stroke(ctx,curve,'#fff4e9',31);
-    stroke(ctx,pink,'#ffd3ce',20);
-    stroke(ctx,pink,'#ff98a8',16);
-    stroke(ctx,pink,'#ffb9bf',12);
-    // Fixed strand positions avoid flicker while the fabric moves.
-    seed=91;
-    for(const [u,v,a] of points) {
-      for(let j=0;j<15;j++) {
-        const d=(8+random()*8)*(j%2?1:-1);
-        const fibre=new Path2D();
-        const fx=u+cos(a)*d, fy=v+sin(a)*d;
-        fibre.moveTo(fx,fy);
-        fibre.lineTo(fx+cos(a)*d*.13+sin(a)*3,fy+sin(a)*d*.13-cos(a)*3);
-        stroke(ctx,fibre,random()>.25?'#ffffffa1':'#bf827c36',.8);
+  });
+  const tufts = layer(200,120,c => {
+    for (const side of [-1,1]) {
+      for (const [dx,y,r] of [[57,93,9],[39,95,8],[48,89,10],[49,99,8]]) {
+        fluff(c,100+side*dx,y,r);
       }
     }
-    ctx.restore();
+  });
+  function ear(c, side, lift, tip) {
+    c.save();
+    c.translate(100+side*54,96);
+    c.scale(side,1);
+    c.rotate(.68-1.32*lift);
+    // The upper rim rolls over the inner fold. Tip inertia gently bends
+    // the whole silhouette instead of rotating a rigid cutout.
+    const flex=24*(lift-tip);
+    const outer=new Path2D();
+    outer.moveTo(-4,-4);
+    outer.bezierCurveTo(13,-21,33,-21+flex*.6,53,-10+flex);
+    outer.bezierCurveTo(63,-5+flex,58,9+flex,46,15+flex);
+    outer.bezierCurveTo(27,24+flex*.6,7,12,-4,4);
+    outer.closePath();
+    const milk=c.createLinearGradient(0,-17,0,19);
+    milk.addColorStop(0,'#fffefa');
+    milk.addColorStop(.6,'#fff1dc');
+    milk.addColorStop(1,'#e4b59e');
+    c.fillStyle=milk;
+    c.shadowColor='#682b3544';
+    c.shadowBlur=7;
+    c.shadowOffsetY=5;
+    c.fill(outer);
+    c.shadowColor='transparent';
+    stroke(c,outer,'#b9816d',1.6);
+    const inner=new Path2D();
+    inner.moveTo(5,0);
+    inner.bezierCurveTo(22,-11,36,-10+flex,49,-4+flex);
+    inner.bezierCurveTo(53,2+flex,43,12+flex,30,11+flex*.6);
+    inner.quadraticCurveTo(15,10,5,0);
+    const rose=c.createLinearGradient(20,-9,20,11);
+    rose.addColorStop(0,'#c86573');
+    rose.addColorStop(.5,'#f59a9b');
+    rose.addColorStop(1,'#ffd0bb');
+    c.fillStyle=rose;
+    c.fill(inner);
+    const fold=new Path2D();
+    fold.moveTo(5,0);
+    fold.quadraticCurveTo(21,-4,34,4+flex*.7);
+    fold.quadraticCurveTo(18,3,5,0);
+    c.fillStyle='#ffe5dacc';
+    c.fill(fold);
+    const rim=new Path2D();
+    rim.moveTo(10,-9);
+    rim.quadraticCurveTo(27,-18+flex*.6,44,-10+flex);
+    stroke(c,rim,'#ffffffea',3);
+    c.restore();
   }
   const resting = layer(224,160,c=>{
     c.translate(12,0);
@@ -226,12 +264,14 @@
     winterSky(time,age);
     for(const side of [-1,1]) tassel(side,cord.value+idle*4,1.3*sin(time*.003+side));
     ctx.drawImage(hat,0,0,200,150);
+    ctx.drawImage(curls,0,0,200,120);
     if (Math.abs(root.value)+Math.abs(tip.value)+idle<.001) {
       ctx.drawImage(resting,-12,0,224,160);
     } else {
       ear(ctx,-1,root.value+idle*.10,tip.value+idle*.11);
       ear(ctx,1,root.value+idle*.065,tip.value+idle*.08);
     }
+    ctx.drawImage(tufts,0,0,200,120);
     if (!reduced.matches) raf=requestAnimationFrame(render);
     else if (age<1800) setTimeout(refresh,age<1000 ? 1001-age : 1801-age);
   }
