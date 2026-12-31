@@ -261,7 +261,14 @@
 
   const sayHi=parent.parentElement.querySelector('.say-hi');
   const reply=parent.querySelector('.hi-reply');
-  const greetings=['Hi there!', '你好呀！', 'Baa~ ♡', '很高兴见到你！'];
+  const greetings = [
+    'Hi there!', '你好呀！',
+    'High five!', '很高兴见到你！',
+    'Let it snow!', '接住小雪花！',
+    'Stay cozy!', '借你一团羊毛',
+    'Guess what?', '拉拉毛球试试！',
+    'You rock!', '今天也加油！'
+  ];
   const heart=new Path2D('M0 7 C-16 -3 -5 -12 0 -5 C5 -12 16 -3 0 7');
   let lastHi=-Infinity, greetingIndex=0, replyTimer;
   function hearts(age) {
