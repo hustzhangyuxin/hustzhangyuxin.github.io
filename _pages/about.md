@@ -19,11 +19,11 @@ redirect_from:
 
 欢迎来到我的主页！我是**张雨昕**，自 2026 年 9 月起在**华中科技大学**攻读智能科学与技术博士学位，导师为[沈卫明教授](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)。
 
-我主要研究**工业视觉检测**，尤其关注**多模态视觉语言模型**和**异常分割**。我希望将异常检测与视觉语言理解相结合，使模型能够读懂质检人员用自然语言描述的检测标准，准确勾勒出缺陷的轮廓，并解释判断依据。
+我主要研究**工业视觉检测**，尤其关注**多模态视觉语言模型**和**异常分割**。未来，我想进一步探索如何将**具身智能**应用于工业视觉检测。如果您对我的研究方向或相关项目感兴趣，欢迎随时[与我联系](mailto:{{ site.author.email }})！
 
 Welcome to my homepage! I’m **Yuxin Zhang**, a Ph.D. student in Intelligent Science and Technology at Huazhong University of Science and Technology (HUST), advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra). I received my bachelor's degree from HUST in 2024.
 
-My research focuses on **industrial visual inspection**, particularly **multimodal vision-language models** and **anomaly segmentation**. My goal is to build models that can follow inspection criteria written in plain language, trace the boundaries of defects, and explain why a region is anomalous.
+My research focuses on **industrial visual inspection**, particularly **multimodal vision-language models** and **anomaly segmentation**. I’m also interested in exploring how **embodied intelligence** can advance industrial visual inspection. If you’d like to discuss my research or any of my projects, feel free to [get in touch](mailto:{{ site.author.email }})!
 
 # 🔥 News
 

@@ -87,7 +87,7 @@
 
   @include breakpoint($large) {
     width: 100%;
-    margin-top: 39px;
+    margin-top: 46px;
   }
 
   img {
@@ -104,23 +104,23 @@
   &::before, &::after {
     content: "";
     position: absolute;
-    bottom: 86%;
-    width: 16%;
-    aspect-ratio: 1 / 2.15;
-    border: 1px solid #dfa7b6;
-    border-radius: 55% 55% 42% 42%;
-    background: radial-gradient(ellipse 31% 39% at 50% 55%, #ffdce3, #ffb4c6 96%, transparent 100%), #fffafb;
-    transform-origin: 50% 95%;
+    bottom: 87%;
+    width: 27%;
+    aspect-ratio: 5 / 8;
+    background: url("../../images/bunny-ear.svg") center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(140, 74, 90, .16));
+    transform-origin: 50% 88%;
     pointer-events: none;
   }
 
   &::before {
-    left: 29%;
+    left: 23%;
     transform: rotate(-15deg);
   }
 
   &::after {
-    right: 29%;
+    right: 23%;
+    scale: 1 .92;
     transform: rotate(20deg);
   }
 

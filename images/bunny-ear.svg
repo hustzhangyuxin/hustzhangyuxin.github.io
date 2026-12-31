@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160">
+  <defs>
+    <linearGradient id="fur" x2="1" y2=".3">
+      <stop stop-color="#f5dee3"/>
+      <stop offset=".25" stop-color="#fffaf4"/>
+      <stop offset=".6" stop-color="#fffefa"/>
+      <stop offset="1" stop-color="#f4dce4"/>
+    </linearGradient>
+    <radialGradient id="velvet" cx=".5" cy=".65" r=".68">
+      <stop stop-color="#ffd7d7"/>
+      <stop offset=".64" stop-color="#ffa6ba"/>
+      <stop offset="1" stop-color="#df7897"/>
+    </radialGradient>
+    <filter id="fluff" x="-20%" y="-15%" width="140%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".38 .22" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#fluff)" stroke-linejoin="round">
+    <path fill="url(#fur)" stroke="#d298a1" stroke-width="2.6" d="M30 154 Q17 139 15 117 L10 120 Q11 108 14 103 Q6 96 6 84 L11 88 Q5 74 9 58 L5 62 Q5 47 13 39 Q9 37 9 32 L15 34 Q14 21 26 15 L22 13 Q29 8 38 9 L36 5 Q46 4 52 10 Q57 6 64 8 L61 12 Q76 13 80 29 L84 25 Q88 32 86 44 Q92 49 93 60 L88 57 Q94 70 89 85 L95 81 Q95 94 87 103 L91 103 Q92 115 83 124 Q82 141 73 154Z"/>
+    <path fill="url(#velvet)" d="M38 144 C32 116 20 70 29 46 C36 24 53 25 62 42 C77 70 68 117 64 145Z"/>
+    <path fill="#fffaf7" d="M20 78 Q28 86 35 83 L30 77 Q35 82 39 90 L31 88 Q35 100 34 107Z M74 87 Q71 94 62 96 L65 90 Q59 94 58 103 L65 100 L64 112Z M17 105 Q24 111 37 109 L34 103 Q41 108 43 118 L34 115 L44 137 L23 128Z"/>
+    <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M17 52 Q17 40 22 35 M28 26 Q35 16 47 17 M79 54 L81 68"/>
+    <path fill="none" stroke="#ffe5e4" stroke-width="4" stroke-linecap="round" d="M36 59 Q35 46 44 41 M37 67 L38 70"/>
+  </g>
+</svg>
