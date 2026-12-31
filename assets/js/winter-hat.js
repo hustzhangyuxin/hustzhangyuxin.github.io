@@ -101,89 +101,123 @@
     for(let i=-1;i<2;i++) dot(c,22+6*i,14+Math.abs(i)*2,2.5,'#fa9ca8');
   });
 
-  // The small spiral horns sit behind the hinged ears. Shade along each
-  // spiral, so the ridges follow its curve even at the mobile portrait size.
-  const curls = layer(200,120,c => {
-    for (const side of [-1,1]) {
-      c.save();
-      c.translate(100+side*48,74);
-      c.scale(side,1);
-      const spiral = new Path2D('M-10 12 C-23 -10 1 -25 14 -11 C26 2 12 16 4 9 Q-2 4 5 0');
-      stroke(c,spiral,'#915136',14);
-      const honey=c.createLinearGradient(0,-22,0,16);
-      ['#ffe5a4','#f4b760','#c57a40'].forEach((color,i)=>honey.addColorStop(i/2,color));
-      stroke(c,spiral,honey,11);
-      for (const path of ['M-16 -2 Q-11 -4 -6 -1','M-7 -17 Q-1 -14 -1 -9',
-                         'M9 -19 Q12 -15 8 -10','M22 -6 Q19 -3 13 -3','M17 12 Q13 10 12 5']) {
-        stroke(c,new Path2D(path),'#ae5e32aa',1.8);
-      }
-      stroke(c,new Path2D('M-13 -7 Q-10 -16 -2 -17 M2 -18 L5 -18'),'#fff2ca',2.6);
-      const coil = new Path2D('M-7 8 C-11 -4 0 -14 9 -7 C17 0 9 9 5 5');
-      stroke(c,coil,'#97532e',2.4);
-      stroke(c,new Path2D('M-5 5 Q-4 -6 4 -6'),'#ffebad',2);
-      c.restore();
+  // Draw matte, overlapping locks at portrait scale, with a few loose
+  // fibres along each edge. The same texture follows the ear as it bends.
+  function lock(c,x,y,r) {
+    dot(c,x,y+r*.13,r,'#d8bfb5');
+    dot(c,x,y,r,'#f7ebde');
+    dot(c,x-r*.09,y-r*.15,r*.86,'#fffaf1');
+    for (let i=0; i<26; i++) {
+      const a=random()*PI*2, d=Math.sqrt(random())*r;
+      const u=x+cos(a)*d, v=y+sin(a)*d;
+      const curl=new Path2D();
+      curl.arc(u,v,.6+random()*1.3,a,a+3.8);
+      stroke(c,curl,i%3?'#ffffffbf':'#c299862e',.65);
     }
-  });
-  const tufts = layer(200,120,c => {
-    for (const side of [-1,1]) {
-      for (const [dx,y,r] of [[57,93,9],[39,95,8],[48,89,10],[49,99,8]]) {
-        fluff(c,100+side*dx,y,r);
-      }
-    }
-  });
-  function ear(c, side, lift, tip) {
+  }
+  const horn=layer(44,54,c=>{
+    c.translate(20,47);
+    const outline=new Path2D('M-12 1 Q-14 -12 2 -37 Q8 -44 10 -36 Q9 -17 14 -4 Q10 7 -12 1');
+    c.fillStyle='#b09a90';
+    c.fill(outline);
     c.save();
-    c.translate(100+side*54,96);
+    c.clip(outline);
+    c.fillStyle='#87736e';
+    c.fill(new Path2D('M7 -41 Q2 -18 5 -13 Q6 -7 -5 4 L18 5 L15 -42Z'));
+    for (const ridge of ['M-11 -13 Q-1 -9 12 -14','M-6 -23 Q2 -20 11 -24']) {
+      stroke(c,new Path2D(ridge),'#715c5699',2.1);
+    }
+    c.restore();
+    stroke(c,outline,'#725d57',1.4);
+  });
+  function horns(lift) {
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.translate(100+side*43,82);
+      ctx.scale(side,1);
+      ctx.rotate(.17-.32*lift);
+      ctx.drawImage(horn,-20,-47,44,54);
+      ctx.restore();
+    }
+  }
+
+  const tufts = layer(200,146,c => {
+    for (const side of [-1,1]) {
+      for (const [dx,y,r] of [[53,79,8],[34,80,7],[43,77,9],[61,88,8],
+                               [49,86,10],[39,91,7],[54,96,9],[45,98,6]]) {
+        lock(c,100+side*dx,y,r);
+      }
+    }
+    // A small lamb embroidered on the white cuff.
+    for (let i=0;i<12;i++) {
+      const a=2*PI*i/12;
+      lock(c,100+cos(a)*17,117+sin(a)*13,7);
+    }
+    c.fillStyle='#f3d6bc';
+    c.beginPath();
+    c.ellipse(100,118,16,13,0,0,2*PI);
+    c.fill();
+    for(const side of [-1,1]) {
+      dot(c,100+side*10,122,2.7,'#edac9c');
+      dot(c,100+side*7,117,2.25,'#513e38');
+      dot(c,99.5+side*7,116.3,.67,'white');
+    }
+    stroke(c,new Path2D('M98.5 121 L100 122 L101.5 121 M100 122 V123 Q98 126 96.5 123 M100 123 Q102 126 103.5 123'),'#5e453f',1.35);
+    for(const [x,y,r] of [[87,109,5],[113,109,5],[92,106,6],[107,106,6],[99,106,7]]) lock(c,x,y,r);
+  });
+
+  // Flexible, rounded ears with a soft felt inset and scalloped wool edges.
+  // Keep a small cache of poses to avoid redrawing thousands of fibres.
+  const poses=new Map();
+  function woolEar(bend) {
+    if (poses.has(bend)) return poses.get(bend);
+    const image=layer(74,74,c=>{
+      seed=274;
+      c.translate(9,37);
+      const outer=new Path2D();
+      outer.moveTo(0,-7);
+      outer.bezierCurveTo(19,-21,53,-25+bend,54,0+bend);
+      outer.bezierCurveTo(53,26+bend,23,22,0,7);
+      outer.closePath();
+      c.fillStyle='#f6e7dc';
+      c.fill(outer);
+      stroke(c,outer,'#ddc8bf',2);
+      for(const side of [-1,1]) {
+        for(let i=0;i<12;i++) {
+          const t=i/11;
+          const x=5+t*44;
+          const y=side*(7+7*sin(t*PI*.96))+bend*t*t;
+          lock(c,x,y,4+random()*2.5);
+        }
+      }
+      lock(c,52,bend,5);
+      const inset=new Path2D();
+      inset.moveTo(6,0);
+      inset.bezierCurveTo(25,-13,45,-14+bend,45,bend);
+      inset.bezierCurveTo(44,14+bend,24,12,6,0);
+      c.fillStyle='#efb7af';
+      c.fill(inset);
+      c.save();
+      c.clip(inset);
+      stroke(c,inset,'#db9e9c',3);
+      for (let i=0;i<440;i++) {
+        const x=7+40*random(), y=24*(random()-.5)+bend*x/46;
+        dot(c,x,y,.4+random()*.65,i%3?'#fff0de50':'#a64a5b28');
+      }
+      c.restore();
+    });
+    poses.set(bend,image);
+    return image;
+  }
+  function ear(c,side,lift,tip) {
+    const bend=Math.round(Math.max(-6,Math.min(6,12*(lift-tip))));
+    c.save();
+    c.translate(100+side*51,94);
     c.scale(side,1);
-    c.rotate(.68-1.32*lift);
-    // The upper rim rolls over the inner fold. Tip inertia gently bends
-    // the whole silhouette instead of rotating a rigid cutout.
-    const flex=24*(lift-tip);
-    const outer=new Path2D();
-    outer.moveTo(-4,-4);
-    outer.bezierCurveTo(13,-21,33,-21+flex*.6,53,-10+flex);
-    outer.bezierCurveTo(63,-5+flex,58,9+flex,46,15+flex);
-    outer.bezierCurveTo(27,24+flex*.6,7,12,-4,4);
-    outer.closePath();
-    const milk=c.createLinearGradient(0,-17,0,19);
-    milk.addColorStop(0,'#fffefa');
-    milk.addColorStop(.6,'#fff1dc');
-    milk.addColorStop(1,'#e4b59e');
-    c.fillStyle=milk;
-    c.shadowColor='#682b3544';
-    c.shadowBlur=7;
-    c.shadowOffsetY=5;
-    c.fill(outer);
-    c.shadowColor='transparent';
-    stroke(c,outer,'#b9816d',1.6);
-    const inner=new Path2D();
-    inner.moveTo(5,0);
-    inner.bezierCurveTo(22,-11,36,-10+flex,49,-4+flex);
-    inner.bezierCurveTo(53,2+flex,43,12+flex,30,11+flex*.6);
-    inner.quadraticCurveTo(15,10,5,0);
-    const rose=c.createLinearGradient(20,-9,20,11);
-    rose.addColorStop(0,'#c86573');
-    rose.addColorStop(.5,'#f59a9b');
-    rose.addColorStop(1,'#ffd0bb');
-    c.fillStyle=rose;
-    c.fill(inner);
-    const fold=new Path2D();
-    fold.moveTo(5,0);
-    fold.quadraticCurveTo(21,-4,34,4+flex*.7);
-    fold.quadraticCurveTo(18,3,5,0);
-    c.fillStyle='#ffe5dacc';
-    c.fill(fold);
-    const rim=new Path2D();
-    rim.moveTo(10,-9);
-    rim.quadraticCurveTo(27,-18+flex*.6,44,-10+flex);
-    stroke(c,rim,'#ffffffea',3);
+    c.rotate(.91-1.38*lift+side*.035);
+    c.drawImage(woolEar(bend),-9,-37,74,74);
     c.restore();
   }
-  const resting = layer(224,160,c=>{
-    c.translate(12,0);
-    ear(c,-1,0,0);
-    ear(c,1,0,0);
-  });
   function tassel(side, pull, sway) {
     const x=100+side*78, end=100+side*(88+sway), y=185+pull;
     const cord = new Path2D('M'+x+' 129 Q'+end+' 154 '+end+' '+y);
@@ -264,14 +298,10 @@
     winterSky(time,age);
     for(const side of [-1,1]) tassel(side,cord.value+idle*4,1.3*sin(time*.003+side));
     ctx.drawImage(hat,0,0,200,150);
-    ctx.drawImage(curls,0,0,200,120);
-    if (Math.abs(root.value)+Math.abs(tip.value)+idle<.001) {
-      ctx.drawImage(resting,-12,0,224,160);
-    } else {
-      ear(ctx,-1,root.value+idle*.10,tip.value+idle*.11);
-      ear(ctx,1,root.value+idle*.065,tip.value+idle*.08);
-    }
-    ctx.drawImage(tufts,0,0,200,120);
+    horns(root.value);
+    ear(ctx,-1,root.value+idle*.10,tip.value+idle*.11);
+    ear(ctx,1,root.value+idle*.065,tip.value+idle*.08);
+    ctx.drawImage(tufts,0,0,200,146);
     if (!reduced.matches) raf=requestAnimationFrame(render);
     else if (age<1800) setTimeout(refresh,age<1000 ? 1001-age : 1801-age);
   }
