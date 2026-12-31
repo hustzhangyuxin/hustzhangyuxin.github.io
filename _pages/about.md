@@ -17,54 +17,66 @@ redirect_from:
 
 <span class='anchor' id='about-me'></span>
 
+我是张雨昕，2026 年 9 月起在**华中科技大学**攻读智能科学与技术博士学位，导师为[沈卫明教授](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)。我主要研究**工业视觉检测**，关注训练数据含噪时的无监督异常检测，以及多光照、多视角条件下的异常检测。
 
+I am **Yuxin Zhang**, a Ph.D. student in Intelligent Science and Technology at Huazhong University of Science and Technology (HUST), advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra). I received my bachelor's degree from HUST in 2024.
 
-🌐欢迎来到我的主页！我是张雨昕，在华中科技大学取得了学士学位（2024）.目前我在华中科技大学攻读硕士学位，导师为[沈卫明院士](http://mse.hust.edu.cn/info/1143/1385.htm)。
-
-🌐Welcome to my homepage! I am Zhang Yuxin (张雨昕). I got my bachelor's degree (2024) from Huazhong University of Science and Technology. I am currently a master's student in Huazhong University of Science and Technology under the supervision of Prof. [Shen Weiming](https://scholar.google.com/citations?hl=zh-CN&user=FuSHsx4AAAAJ&view_op=list_works&sortby=pubdate).
-
-我的研究方向围绕**工业视觉检测**展开，关注**带噪的无监督异常检测；多光照、多视角异常检测**等。如果对我的学术研究感兴趣，欢迎与我联系！😊😊😊
-
-My research focuses on **industrial visual inspection**, involving **unsupervised anomaly detection under noisy conditions, as well as anomaly detection under multi-illumination and multi-view scenarios**. If you are interested in my academic research, please feel free to contact me!😊😊😊
+My research focuses on **industrial visual inspection**. I study how to detect anomalies when training data contain noise and when objects are imaged from multiple viewpoints under different lighting conditions.
 
 # 🔥 News
-- *2025.07*: &nbsp;🎉🎉 Our paper addressed [3D Anomaly Detection]() and [Anomaly Detection with Noise]() has been accepted by IEEE SMC 2025.
-- *2025.05*: &nbsp;🎉🎉 We released  [Visual Anomaly Detection under Complex View-Illumination Interplay: A Large-Scale Benchmark](https://arxiv.org/abs/2505.10996) for Multi-view and Multi-illumination Anomaly Detection.
 
-# 📝 Publications 
-<h2 id="Peer-Reviewed Publications" style="color: #2c4a88; padding-top: 60px; margin-top: -60px;">Peer-Reviewed Publications</h2>
+- **2026.12.10** · Our review of [agentic visual inspection in manufacturing](https://doi.org/10.2738/ENGIM.2026.0007) appeared in *ENGINEERING Intelligent Manufacturing*.
+- **2026.12** · *Pattern Recognition* published our work on [cross-source medical anomaly detection](https://doi.org/10.1016/j.patcog.2026.113985).
+- **2026.11** · Our [benchmark for anomaly detection across viewpoints and lighting conditions](https://doi.org/10.1016/j.patcog.2026.113666) appeared in *Pattern Recognition*.
+- **2026.08** · Our paper on [joint appearance and geometry reconstruction](https://doi.org/10.1109/CASE69030.2026.11704259) appeared in the *IEEE CASE 2026* proceedings.
+- **2025.10** · Our paper on [learning from noisy anomaly detection data](https://doi.org/10.1109/SMC58881.2025.11343582) appeared in the *IEEE SMC 2025* proceedings.
+
+# 📝 Publications
+
+<h2 style="color: #2c4a88;">Peer-Reviewed Publications</h2>
 <ol reversed>
-
-  <li id="FA-Pub6"> 
-    Levarging Learning Bias for Noisy Anomaly Detection <br> 
-    <span style="color:#b02418; font-weight:bold;">Yuxin Zhang</span>, Yunkang Cao, Yuqi Cheng, Yihan Sun, Weiming Shen* <a href="https://github.com/hustzhangyuxin/LLBNAD">[Code]</a> <br>
-    <i>IEEE International Conference on Systems, Man, and Cybernetics <strong>(IEEE SMC).</strong></i> 2025.
+  <li>
+    <a href="https://doi.org/10.2738/ENGIM.2026.0007">Beyond Industrial Anomaly Detection: Agentic Manufacturing Visual Inspection</a><br>
+    Yunkang Cao, <strong style="color:#b02418;">Yuxin Zhang</strong>, Chao Huang, Xiaohao Xu, Xiaonan Huang, Guansong Pang, Hui Zhang, Yaonan Wang<br>
+    <i>ENGINEERING Intelligent Manufacturing, 2026.</i>
   </li>
-
-  <li id="FA-Pub6"> 
-    Multi-View Reconstruction with Global Context for 3D Anomaly Detection <br> 
-    Yihan Sun, Yuqi Cheng, Yunkang Cao, <span style="color:#b02418; font-weight:bold;">Yuxin Zhang</span>, Weiming Shen* <br>
-    <i>IEEE International Conference on Systems, Man, and Cybernetics <strong>(IEEE SMC).</strong></i> 2025.
+  <li>
+    <a href="https://doi.org/10.1016/j.patcog.2026.113985">Cross-Source Medical Anomaly Detection via Prompt-Guided Diffusion Representations</a><br>
+    Yunkang Cao, Haiming Yao, Yu Cai, <strong style="color:#b02418;">Yuxin Zhang</strong>, Hao Chen, Hui Zhang, Weiming Shen*<br>
+    <i>Pattern Recognition, 2026. · 中科院一区 Top，影响因子 7.5</i>
   </li>
-
-  
+  <li>
+    <a href="https://doi.org/10.1016/j.patcog.2026.113666">Visual Anomaly Detection under Complex View-Illumination Interplay: A Large-Scale Benchmark</a> <a href="https://arxiv.org/abs/2505.10996">[arXiv]</a> <a href="https://github.com/hustCYQ/M2AD">[Code]</a><br>
+    Yunkang Cao, Yuqi Cheng, <strong style="color:#b02418;">Yuxin Zhang</strong>, Xiaohao Xu, Yiheng Zhang, Yihan Sun, Yuxiang Tan, Xiaonan Huang, Chao Huang, Weiming Shen*<br>
+    <i>Pattern Recognition, 2026. · 中科院一区 Top，影响因子 7.5</i>
+  </li>
+  <li>
+    <a href="https://doi.org/10.1109/CASE69030.2026.11704259">Synergistic Appearance–Geometry Reconstruction for Multi-Illumination Anomaly Detection</a><br>
+    <strong style="color:#b02418;">Yuxin Zhang</strong>, Yuqi Cheng, Yuhan Zhang, Yunkang Cao, Weiming Shen*<br>
+    <i>IEEE International Conference on Automation Science and Engineering (CASE), 2026.</i>
+  </li>
+  <li>
+    <a href="https://doi.org/10.1109/SMC58881.2025.11343582">Leveraging Learning Bias for Noisy Anomaly Detection</a> <a href="https://github.com/hustzhangyuxin/LLBNAD">[Code]</a><br>
+    <strong style="color:#b02418;">Yuxin Zhang</strong>, Yunkang Cao, Yuqi Cheng, Yihan Sun, Weiming Shen*<br>
+    <i>IEEE International Conference on Systems, Man, and Cybernetics (SMC), 2025.</i>
+  </li>
+  <li>
+    Multi-View Reconstruction with Global Context for 3D Anomaly Detection<br>
+    Yihan Sun, Yuqi Cheng, Yunkang Cao, <strong style="color:#b02418;">Yuxin Zhang</strong>, Weiming Shen*<br>
+    <i>IEEE International Conference on Systems, Man, and Cybernetics (SMC), 2025.</i>
+  </li>
 </ol>
 
-
-<h2 id="Manuscripts under Review" style="color: #2c4a88; padding-top: 60px; margin-top: -60px;">Manuscripts under Review</h2>
-<ol reversed>
-
-  <li id="FA-Manuscript1"> 
-    Visual Anomaly Detection under Complex View-Illumination Interplay: A Large-Scale Benchmark <a href="https://arxiv.org/abs/2505.10996">[Paper]</a> <a href="https://github.com/hustCYQ/M2AD">[Code]</a> <br> 
-     Yunkang Cao#, Yuqi Cheng, Xiaohao Xu, Yiheng Zhang, Yihan Sun, Yuxiang Tan, <span style="color:#b02418; font-weight:bold;">Yuxin Zhang</span>, Xiaonan Huang, Weiming Shen* <br>
-    <i>Submitted to Neural Information Processing Systems <strong>(NeurIPS 2025)</strong></i>. (Under Review)
+<h2 style="color: #2c4a88;">Manuscripts under Review</h2>
+<ol>
+  <li>
+    NorPAS: Learning the Normality Criterion for Promptable Anomaly Segmentation<br>
+    <strong style="color:#b02418;">Yuxin Zhang</strong>, Y. Cao, J. Liu, Z. Xu, C. Huang, L. Gao, W. Shen*<br>
+    <i>IEEE Transactions on Image Processing (under review). · 中科院一区 Top，影响因子 15.3</i>
   </li>
-
- 
-
 </ol>
 
-
+\* Corresponding author.
 
 # 💻 Projects 
 
@@ -83,17 +95,21 @@ Multi-illumination and Multi-view Anomaly Detection Platform
 
 
 # 🥇 Honors and Awards
-- **The First Prize Scholarship**, 2024.
 
-# 🎓📚 Academic Service 
+- **2026.11** · 中国大学生机械工程创新创意大赛，**全国一等奖**
+- **2026.11** · 中国研究生数学建模竞赛，**全国二等奖**
+- **2026.10** · CSIG 图像图形技术挑战赛，**全国二等奖**
+- **2026.01** · 华中科技大学，**优秀学生干部**
+- **2024** · First Prize Scholarship
+
+# 🎓📚 Academic Service
+
 - **Conference Reviewer**: SMC.
 
-# 📖 Educations
-                          
-- ### *2020.09 - present, Huazhong University of Science and Technology*
-  State Key Laboratory of Digital Manufacturing Equipment and Technology                               
-  ***M.S.*** in Mechanical Engineering &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; **Advisor**: [Weiming Shen](https://scholar.google.com/citations?hl=zh-CN&user=FuSHsx4AAAAJ&view_op=list_works&sortby=pubdate)
- 
-- ### *2020.09 - 2024.06, Huazhong University of Science and Technology*
-  ***B.S.*** in Industrial Engineering &nbsp;&nbsp;&nbsp; 
+# 📖 Education
 
+**Huazhong University of Science and Technology**
+
+- **Sep 2026 – Present** · Ph.D. student in Intelligent Science and Technology, advised by [Prof. Weiming Shen](https://scholar.google.com.hk/citations?user=FuSHsx4AAAAJ&hl=en&oi=sra)
+- **Master’s studies** · Mechanical Engineering, State Key Laboratory of Digital Manufacturing Equipment and Technology
+- **Sep 2020 – Jun 2024** · B.S. in Industrial Engineering
