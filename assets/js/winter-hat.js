@@ -275,8 +275,8 @@
     ['High five!', 'clap'], ['很高兴见到你！', 'hearts'],
     ['Let it snow!', 'snow'], ['接住小雪花！', 'catch'],
     ['Stay cozy!', 'cocoa'], ['借你一团羊毛', 'yarn'],
-    ['Guess what?', 'puzzle'], ['拉拉毛球试试！', 'pull'],
-    ['You rock!', 'comet'], ['今天也加油！', 'confetti']
+    ['Guess what?', 'puzzle'], ['You rock!', 'comet'],
+    ['今天也加油！', 'confetti'], ['拉动毛球试试！', 'pull']
   ];
   let effect='';
   const heart=new Path2D('M0 7 C-16 -3 -5 -12 0 -5 C5 -12 16 -3 0 7');
@@ -499,6 +499,7 @@
     lastHi=performance.now();
     const [message, animation]=greetings[greetingIndex++ % greetings.length];
     effect=animation;
+    canvas.dispatchEvent(new CustomEvent('winter-sky', {detail: effect==='pull'}));
     reply.textContent=message;
     sayHi.classList.add('is-waving');
     replyTimer=setTimeout(clearGreeting,2600);
@@ -565,6 +566,7 @@
   function pop() {
     clearGreeting();
     lastPop=performance.now();
+    canvas.dispatchEvent(new CustomEvent('winter-sky', {detail: true}));
     fired=true;
     refresh();
   }
