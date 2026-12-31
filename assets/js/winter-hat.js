@@ -235,34 +235,13 @@
     ctx.restore();
     return {x:end,y};
   }
-  function winterSky(time, burst) {
+  function winterSky(time) {
     for(let i=0;i<16;i++) {
       const x=4+(i*53)%196+4*sin(time/970+i);
       const y=(i*37+time*(.009+.002*(i%4)))%130;
       ctx.globalAlpha=.85*clamp(y/14)*clamp((130-y)/22);
       if (i%3===0) snowflake(ctx,x,y,5+i%4,'#83b9db',time/2500+i);
       else dot(ctx,x,y,1.2+i%2,'#b2d6eb');
-    }
-    ctx.globalAlpha=1;
-    if (burst<0 || burst>1800) return;
-    const p=clamp(burst/1150);
-    ctx.globalAlpha=clamp((1800-burst)/450);
-    ctx.fillStyle='#b52040';
-    ctx.font='bold 16px Georgia, serif';
-    ctx.textAlign='center';
-    ctx.fillText('2027',100,26-4*p);
-    if (!reduced.matches) {
-      for(let i=0;i<22;i++) {
-        const a=i*2.4, r=(1-(1-p)**3)*(40+i%5*16);
-        const x=100+cos(a)*r, y=33+sin(a)*r*.56+p*p*47;
-        ctx.globalAlpha=1-p;
-        ctx.fillStyle=i%3 ? '#f8b33c' : '#ff6a68';
-        ctx.save();
-        ctx.translate(x,y);
-        ctx.rotate(a+p*3);
-        ctx.fill(new Path2D('M0 -5L1 -1L4 0L1 1L0 5L-1 1L-4 0L-1 -1Z'));
-        ctx.restore();
-      }
     }
     ctx.globalAlpha=1;
   }
@@ -319,7 +298,7 @@
     } else if (effect==='catch' && side===-1) {
       pose.dx=-16*strength;
       pose.dy=strength*(-8+9*sin(PI*clamp((t-1.05)/.38)));
-    } else if (effect==='pull') {
+    } else if (effect==='pull' && !heldPaw) {
       pose.dy=26*strength*(.5-.5*cos(7*t));
     } else if (effect==='confetti') {
       pose.dy=-22*strength*Math.abs(sin(t*7));
@@ -499,7 +478,7 @@
     lastHi=performance.now();
     const [message, animation]=greetings[greetingIndex++ % greetings.length];
     effect=animation;
-    canvas.dispatchEvent(new CustomEvent('winter-sky', {detail: effect==='pull'}));
+    canvas.dispatchEvent(new CustomEvent('winter-sky-cancel'));
     reply.textContent=message;
     sayHi.classList.add('is-waving');
     replyTimer=setTimeout(clearGreeting,2600);
@@ -518,6 +497,8 @@
     part.value+=part.speed*dt;
   }
   let pointer=null, start=0, drag=0, fired=false, lastPop=-Infinity;
+  let heldPaw=false;
+  const paws=[];
   let previous=0, raf=0, visible=true;
   function render(now) {
     raf=0;
@@ -544,9 +525,11 @@
     const idle=Math.pow(Math.max(0,cos(time*.00125+PI)),32)*(1-clamp(root.value));
     ctx.setTransform(3,0,0,3,36,0);
     ctx.clearRect(-12,0,224,254);
-    winterSky(time,age);
+    winterSky(time);
     const drawPaw=side=>tassel(side,cord.value+idle*4,1.3*sin(time*.003+side),pawPose(side,t));
     const left=drawPaw(-1), right=drawPaw(1);
+    paws[0]=left;
+    paws[1]=right;
     ctx.drawImage(hat,0,0,200,150);
     horns(root.value);
     const wave=!reduced.matches && t<1.1 ? .21*sin(t*16)*clamp(t/.25)*clamp((1.1-t)/.22) : 0;
@@ -563,15 +546,20 @@
   function refresh() {
     if (!raf) raf=requestAnimationFrame(render);
   }
-  function pop() {
+  function pop(pulled=false) {
     clearGreeting();
     lastPop=performance.now();
-    canvas.dispatchEvent(new CustomEvent('winter-sky', {detail: true}));
+    if (pulled) canvas.dispatchEvent(new CustomEvent('winter-sky-launch'));
     fired=true;
     refresh();
   }
   button.addEventListener('pointerdown',e=>{
     if (pointer!==null || e.button!==0) return;
+    const box=canvas.getBoundingClientRect();
+    const x=(e.clientX-box.left)*224/box.width-12;
+    const y=(e.clientY-box.top)*254/box.height;
+    const radius=Math.max(27,18*224/box.width);
+    heldPaw=paws.some(paw=>Math.hypot(paw.x-x,paw.y-y)<=radius);
     pointer=e.pointerId;
     button.setPointerCapture(pointer);
     start=e.clientY;
@@ -579,20 +567,27 @@
     refresh();
   });
   button.addEventListener('pointermove',e=>{
-    if(e.pointerId!==pointer) return;
-    drag=34*clamp((e.clientY-start)/canvas.getBoundingClientRect().width*6);
-    if(drag>13 && !fired) pop();
+    if(e.pointerId!==pointer || !heldPaw) return;
+    const distance=e.clientY-start;
+    drag=34*clamp(distance*6/canvas.getBoundingClientRect().width);
+    if(distance>=10 && !fired) pop(true);
     refresh();
   });
   function release(e) {
     if(e.pointerId!==pointer) return;
-    if(e.type==='pointerup' && !fired) pop();
+    if(e.type==='pointerup' && !fired) pop(heldPaw && e.clientY-start>=10);
     pointer=null;
+    heldPaw=false;
     drag=0;
     refresh();
   }
   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release));
   button.addEventListener('click',e=>{ if(e.detail===0) pop(); });
+  button.addEventListener('keydown',e=>{
+    if (e.key!=='ArrowDown') return;
+    e.preventDefault();
+    if (!e.repeat) pop(true);
+  });
   reduced.addEventListener('change',refresh);
   document.addEventListener('visibilitychange',refresh);
   new IntersectionObserver(([entry])=>{
