@@ -78,8 +78,7 @@
   align-items: center;
 }
 
-.author__avatar {
-  position: relative;
+.author__portrait {
   flex: 0 0 90px;
   width: 90px;
   max-width: 175px;
@@ -89,6 +88,82 @@
     width: 100%;
     margin-right: 0;
   }
+}
+
+.say-hi:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 9px auto 0;
+  padding: 5px 10px;
+  min-height: 34px;
+  border: 1px solid #efbec7;
+  border-radius: 30px;
+  background: #fff5f5;
+  color: #a62847;
+  font: 600 13px/1.25 $sans-serif;
+  cursor: pointer;
+
+  @include breakpoint($large) {
+    min-width: 112px;
+    font-size: 15px;
+    min-height: 38px;
+  }
+
+  &:hover, &:active { background: #ffe4ea; }
+  &:focus-visible { outline: 2px solid #a62847; outline-offset: 3px; }
+  span { font-size: 1.2em; transform-origin: 70% 90%; }
+}
+
+.hi-reply {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  white-space: nowrap;
+  border: 1px solid #efbec7;
+  border-radius: 20px;
+  color: #a62847;
+  background: #fff6f7;
+  font: 600 12px/1.3 $sans-serif;
+  pointer-events: none;
+  &:empty { display: none; }
+  @include breakpoint($large) { top: 0; font-size: 15px; padding: 4px 13px; }
+
+  &::after {
+    position: absolute;
+    content: "";
+    bottom: -4px;
+    left: calc(50% - 4px);
+    width: 7px;
+    height: 7px;
+    background: inherit;
+    border: solid #efbec7;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .say-hi.is-waving span { animation: hi-wave .48s ease-in-out 3; }
+  .hi-reply:not(:empty) { animation: hi-pop .32s ease-out; }
+}
+
+@keyframes hi-wave {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-18deg); }
+  70% { transform: rotate(24deg); }
+}
+
+@keyframes hi-pop {
+  from { opacity: 0; transform: translate(-50%, 5px) scale(.75); }
+  70% { transform: translateX(-50%) scale(1.06); }
+}
+
+.author__avatar {
+  position: relative;
 
   &.winter-ready { aspect-ratio: 200 / 254; }
 

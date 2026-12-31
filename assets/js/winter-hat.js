@@ -259,6 +259,46 @@
     ctx.globalAlpha=1;
   }
 
+  const sayHi=parent.parentElement.querySelector('.say-hi');
+  const reply=parent.querySelector('.hi-reply');
+  const greetings=['Hi there!', '你好呀！', 'Baa~ ♡', '很高兴见到你！'];
+  const heart=new Path2D('M0 7 C-16 -3 -5 -12 0 -5 C5 -12 16 -3 0 7');
+  let lastHi=-Infinity, greetingIndex=0, replyTimer;
+  function hearts(age) {
+    if (age<0 || age>2100 || reduced.matches) return;
+    for(let i=0;i<8;i++) {
+      const p=(age-i*92)/1450;
+      if (p<0 || p>1) continue;
+      const side=i%2 ? -1 : 1;
+      const x=100+side*(69+19*sin(PI*p)+6*sin(i+8*p));
+      const y=230-212*p;
+      const size=(.65+.22*(i%3))*clamp(p*8);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(side*.28*sin(i+5*p));
+      ctx.scale(size,size);
+      ctx.globalAlpha=clamp((1-p)*5);
+      ctx.fillStyle=['#da4161','#ff93a6','#f5627a'][i%3];
+      ctx.fill(heart);
+      ctx.restore();
+    }
+  }
+  function clearGreeting() {
+    clearTimeout(replyTimer);
+    reply.textContent='';
+    sayHi.classList.remove('is-waving');
+    lastHi=-Infinity;
+  }
+  sayHi.addEventListener('click',()=>{
+    clearGreeting();
+    lastPop=-Infinity;
+    lastHi=performance.now();
+    reply.textContent=greetings[greetingIndex++ % greetings.length];
+    sayHi.classList.add('is-waving');
+    replyTimer=setTimeout(clearGreeting,2600);
+    refresh();
+  });
+
   const spring = () => ({value:0,speed:0});
   const root=spring(), tip=spring(), cord=spring();
   function step(part, target, dt, frequency, damping) {
@@ -276,12 +316,13 @@
     raf=0;
     if (!visible || document.hidden) return;
     const age=now-lastPop;
-    const up=(pointer!==null && fired) || age<1000;
+    const hiAge=now-lastHi;
+    const up=(pointer!==null && fired) || age<1000 || hiAge<1100;
     const pulling=pointer!==null;
     const goal=up ? 1 : drag*.02;
     const offset=pulling ? drag : age<300 ? 22 : 0;
     const dt=Math.min(.055,(now-previous)/1000);
-    if (dt<.03 && !pulling && age>2100 && !reduced.matches) {
+    if (dt<.03 && !pulling && age>2100 && hiAge>2100 && !reduced.matches) {
       raf=requestAnimationFrame(render);
       return;
     }
@@ -300,15 +341,19 @@
     ctx.drawImage(hat,0,0,200,150);
     horns(root.value);
     ear(ctx,-1,root.value+idle*.10,tip.value+idle*.11);
-    ear(ctx,1,root.value+idle*.065,tip.value+idle*.08);
+    const wave=!reduced.matches && hiAge<1100 ? .21*sin(hiAge*.016)*clamp(hiAge/250)*clamp((1100-hiAge)/220) : 0;
+    ear(ctx,1,root.value+idle*.065+wave,tip.value+idle*.08+wave*.6);
     ctx.drawImage(tufts,0,0,200,146);
+    hearts(hiAge);
     if (!reduced.matches) raf=requestAnimationFrame(render);
+    else if (hiAge<1100) setTimeout(refresh,1101-hiAge);
     else if (age<1800) setTimeout(refresh,age<1000 ? 1001-age : 1801-age);
   }
   function refresh() {
     if (!raf) raf=requestAnimationFrame(render);
   }
   function pop() {
+    clearGreeting();
     lastPop=performance.now();
     fired=true;
     refresh();
@@ -344,5 +389,6 @@
   }).observe(parent);
   parent.classList.add('winter-ready');
   button.hidden=false;
+  sayHi.hidden=false;
   refresh();
 })();
