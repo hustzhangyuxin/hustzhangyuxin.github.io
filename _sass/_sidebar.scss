@@ -83,11 +83,11 @@
   flex: 0 0 75px;
   width: 75px;
   max-width: 175px;
-  margin-top: 18px;
+  margin-top: 26px;
 
   @include breakpoint($large) {
     width: 100%;
-    margin-top: 46px;
+    margin-top: 62px;
   }
 
   img {
@@ -104,24 +104,24 @@
   &::before, &::after {
     content: "";
     position: absolute;
-    bottom: 87%;
-    width: 27%;
-    aspect-ratio: 5 / 8;
-    background: url("../../images/bunny-ear.svg") center / contain no-repeat;
-    filter: drop-shadow(0 1px 1px rgba(140, 74, 90, .16));
+    bottom: 86%;
+    width: 37%;
+    aspect-ratio: 7 / 10;
+    background: url("../../images/plush-ears.png") left center / 200% 100% no-repeat;
+    mix-blend-mode: multiply;
     transform-origin: 50% 88%;
     pointer-events: none;
   }
 
   &::before {
-    left: 23%;
+    left: 17%;
     transform: rotate(-15deg);
   }
 
   &::after {
-    right: 23%;
-    scale: 1 .92;
-    transform: rotate(20deg);
+    right: 17%;
+    background-position: right center;
+    transform: rotate(12deg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -137,9 +137,9 @@
 }
 
 @keyframes bunny-right {
-  0%, 66%, 100% { transform: rotate(20deg); }
-  74%, 87% { transform: rotate(7deg); }
-  80% { transform: rotate(32deg); }
+  0%, 66%, 100% { transform: rotate(12deg); }
+  74%, 87% { transform: rotate(2deg); }
+  80% { transform: rotate(23deg); }
 }
 
 .author__content {
