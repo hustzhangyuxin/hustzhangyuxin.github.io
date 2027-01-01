@@ -496,6 +496,7 @@
     part.speed+=dt*(frequency*frequency*(target-part.value)-damping*part.speed);
     part.value+=part.speed*dt;
   }
+  const pullDistance=5; // CSS pixels, independent of the illustration's scale.
   let pointer=null, start=0, drag=0, fired=false, lastPop=-Infinity;
   let heldPaw=false;
   const paws=[];
@@ -558,8 +559,12 @@
     const box=canvas.getBoundingClientRect();
     const x=(e.clientX-box.left)*224/box.width-12;
     const y=(e.clientY-box.top)*254/box.height;
-    const radius=Math.max(27,18*224/box.width);
-    heldPaw=paws.some(paw=>Math.hypot(paw.x-x,paw.y-y)<=radius);
+    // Keep the whole sweep of each bouncing paw and its down arrow grabbable.
+    // A visitor may aim at its previous position while the greeting plays.
+    const padding=Math.max(34,22*224/box.width);
+    const onTassel=Math.abs(Math.abs(x-100)-88)<=padding &&
+      y>=185-padding && y<=215+padding;
+    heldPaw=onTassel || paws.some(paw=>Math.hypot(paw.x-x,paw.y-y)<=padding);
     pointer=e.pointerId;
     button.setPointerCapture(pointer);
     start=e.clientY;
@@ -570,12 +575,12 @@
     if(e.pointerId!==pointer || !heldPaw) return;
     const distance=e.clientY-start;
     drag=34*clamp(distance*6/canvas.getBoundingClientRect().width);
-    if(distance>=10 && !fired) pop(true);
+    if(distance>=pullDistance && !fired) pop(true);
     refresh();
   });
   function release(e) {
     if(e.pointerId!==pointer) return;
-    if(e.type==='pointerup' && !fired) pop(heldPaw && e.clientY-start>=10);
+    if(e.type==='pointerup' && !fired) pop(heldPaw && e.clientY-start>=pullDistance);
     pointer=null;
     heldPaw=false;
     drag=0;

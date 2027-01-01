@@ -8,14 +8,20 @@
   const ease = n => clamp(n)**2 * (3 - 2*clamp(n));
   const gold = '#ffb132', rose = '#ff2368', lilac = '#a55bff', blue = '#368dff';
   const ice = '#22dcff', mint = '#23ffac', peach = '#ff6337', pearl = '#fff0b5';
-  let frame, sky;
+  let frame, sky, stillTimer, launchScroll;
+
+  function onScroll() {
+    // Minor scroll shifts during a pull should not instantly dismiss the sky.
+    if (Math.abs(window.scrollY-launchScroll)>64) stop();
+  }
 
   function stop() {
     if (!sky) return;
     cancelAnimationFrame(frame);
+    clearTimeout(stillTimer);
     sky.remove();
     sky = null;
-    window.removeEventListener('scroll',stop);
+    window.removeEventListener('scroll',onScroll);
     window.removeEventListener('keydown',dismiss);
   }
 
@@ -45,7 +51,8 @@
 
   function play() {
     stop();
-    if (motion.matches || document.hidden) return;
+    if (document.hidden) return;
+    const still = motion.matches;
     const w = window.innerWidth;
     const h = min(window.innerHeight*.72, w*1.05, 680);
     const scale = min(1.25, max(.58, min(w/940,h/500)));
@@ -61,7 +68,8 @@
       zIndex:'100', pointerEvents:'none'
     });
     document.body.appendChild(sky);
-    window.addEventListener('scroll',stop,{passive:true});
+    launchScroll = window.scrollY;
+    window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('keydown',dismiss);
     c.scale(ratio,ratio);
     c.lineCap = 'round';
@@ -226,8 +234,9 @@
 
     const start = performance.now();
     function draw(now) {
-      const t = max(0,(now-start)/1000);
-      if (t>=6.1 || document.hidden || motion.matches) return stop();
+      // Reduced motion gets one static view of the finale on an explicit pull.
+      const t = still ? 4.57 : max(0,(now-start)/1000);
+      if (t>=6.1 || document.hidden) return stop();
       sky.style.opacity = ease(t/.32)*ease((6.1-t)/.84);
       c.clearRect(0,0,w,h);
       c.globalCompositeOperation = 'source-over';
@@ -239,7 +248,7 @@
       comet(-1,t,gold);
       comet(1,t-stagger,ice);
       for (const s of shells) burst(s,t-s.at);
-      if (t>4.5) {
+      if (!still && t>4.5) {
         const title = ease((t-4.5)/.48)*ease((5.77-t)/.51);
         c.globalAlpha = title;
         c.fillStyle = '#fff2c2';
@@ -248,7 +257,8 @@
         c.fillText('2027',w*.5,h*.43+14*scale);
         for (const side of [-1,1]) flare(w*.5+side*69*scale,h*.43,7*scale,gold,title);
       }
-      frame = requestAnimationFrame(draw);
+      if (still) stillTimer = setTimeout(stop,2400);
+      else frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
   }
